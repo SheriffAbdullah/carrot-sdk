@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carrot-sdk demo</title>
+  <style>
+    body { font: 15px/1.4 system-ui, sans-serif; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; }
+    fieldset { margin: 1rem 0; border: 1px solid #ccc; border-radius: 6px; }
+    textarea { width: 100%; box-sizing: border-box; font: inherit; }
+    button { font: inherit; padding: .35rem .8rem; }
+    pre { background: #f4f4f4; padding: .6rem; white-space: pre-wrap; min-height: 3rem; }
+    canvas { border: 1px solid #ddd; max-width: 100%; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+  <h1>carrot-sdk</h1>
+  <p>Chrome or Edge, served from <code>http://localhost</code> or HTTPS. Build the package first (<code>npm run build</code>).</p>
+
+  <button id="connect">Connect</button>
+  <button id="info" disabled>Info</button>
+  <label>Density
+    <select id="density"><option>0</option><option>1</option><option selected>2</option></select>
+  </label>
+
+  <fieldset>
+    <legend>Text</legend>
+    <textarea id="text" rows="3">Hello from carrot-sdk</textarea>
+    <label>Size <input id="size" type="number" value="32" min="8" max="200"></label>
+    <button id="printText" disabled>Print text</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Image</legend>
+    <input id="file" type="file" accept="image/*">
+    <button id="printFile" disabled>Print image</button>
+  </fieldset>
+
+  <canvas id="preview" width="384" height="1"></canvas>
+  <pre id="log"></pre>
+
+  <script type="module">
+    import { Printer, WIDTH_DOTS } from '../../dist/src/index.js';
+    import { WebBluetoothTransport } from '../../dist/src/transports/webbluetooth.js';
+
+    const $ = (id) => document.getElementById(id);
+    const log = (msg) => { $('log').textContent = `${msg}\n${$('log').textContent}`; };
+    const preview = $('preview');
+    let printer = null;
+
+    const run = (fn) => async () => {
+      try { await fn(); } catch (err) { log(`error: ${err.code ?? ''} ${err.message}`); }
+    };
+
+    $('connect').onclick = run(async () => {
+      printer = new Printer(await WebBluetoothTransport.request());
+      for (const id of ['info', 'printText', 'printFile']) $(id).disabled = false;
+      log(`connected to ${printer.transport.device.name}`);
+    });
+
+    $('info').onclick = run(async () => {
+      log(JSON.stringify(await printer.info(), null, 2));
+    });
+
+    function wrap(ctx, text, maxWidth) {
+      const lines = [];
+      for (const para of text.split('\n')) {
+        let line = '';
+        for (const word of para.split(/\s+/)) {
+          const next = line ? `${line} ${word}` : word;
+          if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = word; } else { line = next; }
+        }
+        lines.push(line);
+      }
+      return lines;
+    }
+
+    function textImage(text, size) {
+      const pad = 8;
+      const ctx = preview.getContext('2d');
+      const font = `bold ${size}px system-ui, sans-serif`;
+      ctx.font = font;
+      const lines = wrap(ctx, text, WIDTH_DOTS - 2 * pad);
+      const lineHeight = Math.ceil(size * 1.25);
+      preview.width = WIDTH_DOTS;
+      preview.height = lines.length * lineHeight + 2 * pad;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, preview.width, preview.height);
+      ctx.fillStyle = '#000';
+      ctx.font = font;
+      ctx.textBaseline = 'top';
+      lines.forEach((l, i) => ctx.fillText(l, pad, pad + i * lineHeight));
+      return ctx.getImageData(0, 0, preview.width, preview.height);
+    }
+
+    async function fileImage(file) {
+      const bitmap = await createImageBitmap(file);
+      preview.width = bitmap.width;
+      preview.height = bitmap.height;
+      const ctx = preview.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0);
+      return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    }
+
+    const density = () => Number($('density').value);
+
+    $('printText').onclick = run(async () => {
+      const image = textImage($('text').value, Number($('size').value));
+      log('printing text...');
+      await printer.printImage(image, { density: density() });
+      log('done');
+    });
+
+    $('printFile').onclick = run(async () => {
+      const file = $('file').files[0];
+      if (!file) return log('pick an image first');
+      const image = await fileImage(file);
+      log('printing image...');
+      await printer.printImage(image, { density: density() });
+      log('done');
+    });
+  </script>
+</body>
+</html>

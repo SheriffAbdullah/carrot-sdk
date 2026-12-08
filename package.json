@@ -1,0 +1,81 @@
+{
+  "name": "carrot-sdk",
+  "version": "0.1.0",
+  "description": "Platform-agnostic TypeScript SDK for the LuckJingle P1 (GI-2408T, PPP1_) Bluetooth pocket thermal printer.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./protocol": {
+      "types": "./dist/src/protocol.d.ts",
+      "default": "./dist/src/protocol.js"
+    },
+    "./image": {
+      "types": "./dist/src/image.d.ts",
+      "default": "./dist/src/image.js"
+    },
+    "./testing": {
+      "types": "./dist/src/testing.d.ts",
+      "default": "./dist/src/testing.js"
+    },
+    "./webbluetooth": {
+      "types": "./dist/src/transports/webbluetooth.d.ts",
+      "default": "./dist/src/transports/webbluetooth.js"
+    },
+    "./noble": {
+      "types": "./dist/src/transports/noble.d.ts",
+      "default": "./dist/src/transports/noble.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/src",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test dist/test/*.test.js"
+  },
+  "peerDependencies": {
+    "@abandonware/noble": ">=1.9.2-20"
+  },
+  "peerDependenciesMeta": {
+    "@abandonware/noble": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.0.2"
+  },
+  "author": "SheriffAbdullah",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SheriffAbdullah/carrot-sdk.git"
+  },
+  "homepage": "https://github.com/SheriffAbdullah/carrot-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/SheriffAbdullah/carrot-sdk/issues"
+  },
+  "keywords": [
+    "thermal-printer",
+    "bluetooth",
+    "ble",
+    "web-bluetooth",
+    "pocket-printer",
+    "luckjingle",
+    "typescript"
+  ]
+}
