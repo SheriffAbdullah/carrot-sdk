@@ -79,7 +79,19 @@ await printer.printBitmap(concatBitmaps([bitmap, blankBitmap(40)]), { feedDots: 
 await printer.query('health');   // { printing, coverOpen, paperOut, battery, tm }
 await printer.setDensity(1);     // saved in the printer
 await printer.setAutoOff(30);    // saved in the printer, in minutes. 0 means never.
+await printer.getAutoOff();      // 30
 ```
+
+## Close the link when idle
+
+A connected printer uses battery even when it prints nothing. To release the link between jobs, use `IdleSession`.
+
+```js
+const session = new IdleSession({ open: () => NobleTransport.scan(), idleMs: 60_000 });
+await session.run((printer) => printer.printBitmap(bitmap));
+```
+
+After 60 seconds without work, the session closes the link. The next `run()` opens it again.
 
 ## Handle errors
 

@@ -206,6 +206,11 @@ export class Printer {
     return this.runCommandOnce(() => autoOffCommand(minutes), 'set auto-off', options);
   }
 
+  /** Reads the saved auto power-off delay in minutes. 0 means never. */
+  getAutoOff(options: QueryOptions = {}): Promise<number> {
+    return this.query('autoOff', options);
+  }
+
   private runCommandOnce(build: () => Uint8Array, what: string, options: QueryOptions): Promise<void> {
     let bytes: Uint8Array;
     try {

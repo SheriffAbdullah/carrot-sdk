@@ -19,6 +19,7 @@
 | `printImage(image, options?)` | `Promise<void>` | Convert an RGBA or gray image, then print it. |
 | `setDensity(0 \| 1 \| 2)` | `Promise<void>` | Saved in the printer. |
 | `setAutoOff(minutes)` | `Promise<void>` | Saved in the printer. 0 means never. |
+| `getAutoOff()` | `Promise<number>` | Reads the saved delay in minutes. |
 | `sendRaw(bytes, options?)` | `Promise<Uint8Array[]>` | Send bytes and collect replies. |
 | `onEvent(cb)` | Unsubscribe function | Receives asynchronous printer events. |
 | `close()` | `Promise<void>` | Disconnect. |
@@ -67,6 +68,18 @@ The printer runs one operation at a time. The SDK queues calls in order.
 | `bayerSize` | 2, 4, or 8. |
 
 Presets: `PHOTO_PRESET` and `PORTRAIT_PRESET`.
+
+## IdleSession
+
+`new IdleSession({ open, idleMs?, printer? })` keeps the BLE link open only while work runs.
+
+| Member | Description |
+|---|---|
+| `open` | Function that returns a new `Transport`. Called again after each idle disconnect. |
+| `idleMs` | Milliseconds without work before the link closes. Default 60000. |
+| `run(work)` | Opens the link if needed, calls `work(printer)`, and starts the idle timer. |
+| `connected` | `true` while a link is open. |
+| `close()` | Closes the link now. Later `run()` calls fail. |
 
 ## Bitmap tools
 

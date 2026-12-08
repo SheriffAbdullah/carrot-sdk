@@ -61,6 +61,7 @@ export {
   type RgbaImage,
 } from './image.js';
 export { FlowControl, ReplyListeners, SerialQueue, delay, type Transport } from './transport.js';
+export { IdleSession, type IdleSessionOptions } from './session.js';
 export { Printer, type PrintOptions, type PrinterOptions, type QueryOptions, type RawOptions } from './printer.js';
 export { blankBitmap, concatBitmaps, padBitmap, splitBitmap } from './layout.js';
 export { qrBitmap, qrMatrix, type QrBitmapOptions, type QrEcLevel, type QrOptions } from './qr.js';
