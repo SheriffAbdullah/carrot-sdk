@@ -6,6 +6,10 @@ The core has no runtime dependencies. It runs in Node 20 or later and in Chrome 
 
 > **Unofficial.** This project is not affiliated with or endorsed by LuckJingle. It was written from observation of one printer. Product names belong to their owners.
 
+<p align="center"><img src="docs/images/sample-slip.png" alt="A slip printed with the SDK: a title, a QR code, a barcode, and a table" width="260"></p>
+
+The slip above is the SDK output (text, QR code, Code 128, table), shown as the printer prints it.
+
 ## Printer
 
 | Item | Value |
@@ -15,6 +19,14 @@ The core has no runtime dependencies. It runs in Node 20 or later and in Chrome 
 | Print head | 203 dpi, 384 dots wide, black and white only |
 | Paper | 50 mm roll |
 | Density | 0, 1, or 2 |
+
+## Dither modes
+
+The print head is black and white. The SDK turns grey images into dots with a dither mode. This image shows the five modes on the same test picture.
+
+![The same test image printed with threshold, floyd-steinberg, atkinson, bayer, and vendor dither modes](docs/images/dither-modes.png)
+
+Use `PHOTO_PRESET` or `PORTRAIT_PRESET` for photos. See the [guide](docs/guide.md).
 
 ## Install
 
